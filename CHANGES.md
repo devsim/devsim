@@ -5,6 +5,24 @@
 
 Please see the release notes in `doc/devsim.pdf` or at [https://devsim.net](https://devsim.net) for more detailed information about changes.
 
+## Version 2.12.1
+
+* [#184](https://github.com/devsim/devsim/issues/184) Remove `__version__` attribute
+
+PEP 396, which proposed standardizing a `__version__` module attribute, was withdrawn. Use
+```
+importlib.metadata.version("devsim")
+```
+
+to get the installed package version, or
+
+```
+devsim.get_parameter(name="info")["version"]
+```
+
+to get DEVSIM's runtime version.
+
+
 ## Version 2.12.0
 
 ### Free-Threaded Python Support

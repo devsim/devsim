@@ -16,7 +16,6 @@ def _fix_windows_path():
 _original_path = _fix_windows_path()
 
 from .devsim_py3 import *  # noqa: F403
-from .devsim_py3 import __version__  # noqa: F401
 from .devsim_py3 import get_parameter
 from .devsim_py3 import reset_devsim
 
