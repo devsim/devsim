@@ -7,6 +7,12 @@ Please see the release notes in `doc/devsim.pdf` or at [https://devsim.net](http
 
 ## Version 2.12.1
 
+* [#155](https://github.com/devsim/devsim/issues/155) pylance compatible docstrings
+
+Added `devsim.error` exception to the `.pyi` file.
+
+Thanks to [@CAOShurong](https://github.com/CAOShurong).
+
 * [#184](https://github.com/devsim/devsim/issues/184) Remove `__version__` attribute
 
 PEP 396, which proposed standardizing a `__version__` module attribute, was withdrawn. Use
