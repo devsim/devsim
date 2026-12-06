@@ -49,6 +49,8 @@ SET (NEWPY3TESTS
   pythonmesh1d
   Fermi1
   Fermi1_float128
+  Fermi2
+  Fermi2_float128
   GaussFermi
   GaussFermi_float128
   kahan

@@ -22,6 +22,11 @@ devsim.get_parameter(name="info")["version"]
 
 to get DEVSIM's runtime version.
 
+* [#183](https://github.com/devsim/devsim/issues/183) Correct Fermi integral approximations
+
+Corrected the inverse Fermi approximation coefficients and the derivative of its high-density expansion. Added `testing/Fermi2.py` and `testing/Fermi2_float128.py` to compare the inverse approximation against an `mpmath` reference and report round-trip results for standard and extended precision.
+
+Thanks to [@wonjangchoi](https://github.com/wonjangchoi) for suggesting this feature.
 
 ## Version 2.12.0
 
