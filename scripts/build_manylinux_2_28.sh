@@ -38,6 +38,7 @@ export PYTHON3_ARCHIVE=""
 # SYMDIFF build
 mkdir -p build/symdiff
 ${CMAKE} \
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
     -DCMAKE_CXX_FLAGS:STRING="${CMAKE_CXX_FLAGS}" \
     -DCMAKE_BUILD_TYPE=RELEASE \
     -DCMAKE_CXX_COMPILER=${CXX} \
@@ -53,6 +54,7 @@ then
 # quad precision getrf
 mkdir -p build/getrf
 ${CMAKE} \
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
     -DCMAKE_C_COMPILER=${CC} \
     -DCMAKE_CXX_COMPILER=${CXX} \
     -DCMAKE_Fortran_COMPILER=${F77} \
@@ -66,6 +68,7 @@ fi
 # umfpack support
 mkdir -p build/umfpack_lgpl
 ${CMAKE} \
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
     -DCMAKE_C_COMPILER=${CC} \
     -DCMAKE_BUILD_TYPE=RELEASE \
     -B build/umfpack_lgpl \
@@ -77,6 +80,7 @@ mkdir -p build/devsim
 if [ ${DEVSIM_ARCH} = "x86_64" ]
 then
 ${CMAKE} \
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
     -DCMAKE_BUILD_TYPE=RELEASE \
     -DCMAKE_CXX_COMPILER=${CXX} \
     -DCMAKE_C_COMPILER=${CC} \
@@ -94,6 +98,7 @@ ${CMAKE} \
 elif [ ${DEVSIM_ARCH} = "aarch64" ]
 then
 ${CMAKE} \
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
     -DCMAKE_BUILD_TYPE=RELEASE \
     -DCMAKE_CXX_COMPILER=${CXX} \
     -DCMAKE_C_COMPILER=${CC} \
