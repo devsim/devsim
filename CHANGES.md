@@ -7,6 +7,16 @@ Please see the release notes in `doc/devsim.pdf` or at [https://devsim.net](http
 
 ## Version 2.12.1
 
+* [#182](https://github.com/devsim/devsim/issues/182) Signed triangle edge coupling
+
+For 2D triangular meshes, `ElementEdgeCouple` now reports negative coupling values and the number of affected elements. Values remain nonnegative by default. To retain their signs, set the following parameter:
+```
+devsim.set_parameter(name="signed_element_edge_couple", value=True)
+```
+Signed coupling can help address issues with obtuse triangles in Delaunay meshes, but is not guaranteed to work in all situations.  Please note that all dependent models such as `NodeVolume` will also be signed.
+
+Thanks to [@benvial](https://github.com/benvial).
+
 * [#155](https://github.com/devsim/devsim/issues/155) pylance compatible docstrings
 
 Added `devsim.error` exception to the `.pyi` file.
