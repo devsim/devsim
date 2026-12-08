@@ -52,7 +52,7 @@ void TriangleEdgeCouple<DoubleType>::calcTriangleEdgeScalarValues() const
           std::ostringstream os;
           os << "Device \"" << region.GetDeviceName() <<
              "\" Region \"" << region.GetName()
-             << "\" database entry \"signed_element_edge_couple\" is \"True\"";
+             << "\" database entry \"signed_element_edge_couple\" is \"True\"\n";
           OutputStream::WriteOut(OutputStream::OutputType::INFO, os.str());
         }
       }
@@ -61,7 +61,7 @@ void TriangleEdgeCouple<DoubleType>::calcTriangleEdgeScalarValues() const
         std::ostringstream os;
         os << "Device \"" << region.GetDeviceName() <<
            "\" Region \"" << region.GetName()
-           << "\" database entry \"signed_element_edge_couple\" does not resolve to a boolean value, will be treated as \"False\"";
+           << "\" database entry \"signed_element_edge_couple\" does not resolve to a boolean value, will be treated as \"False\"\n";
         OutputStream::WriteOut(OutputStream::OutputType::INFO, os.str());
       }
     }
@@ -72,6 +72,7 @@ void TriangleEdgeCouple<DoubleType>::calcTriangleEdgeScalarValues() const
   size_t negative_count = 0;
   size_t negative_element_count = 0;
   const DoubleType zero = 0.0;
+  DoubleType minvalue = 0.0;
 
   for (size_t i = 0; i < el.size(); ++i)
   {
@@ -79,12 +80,13 @@ void TriangleEdgeCouple<DoubleType>::calcTriangleEdgeScalarValues() const
     const size_t indexi = 3*i;
     bool element_has_negative = false;
     std::transform(v.begin(), v.end(), ev.begin() + indexi,
-      [&signed_element_edge_couple, &negative_count, &element_has_negative, zero](DoubleType value)
+      [&signed_element_edge_couple, &negative_count, &element_has_negative, &minvalue, zero](DoubleType value)
       {
         if (value < zero)
         {
           ++negative_count;
           element_has_negative = true;
+          minvalue = std::min(minvalue, value);
           return signed_element_edge_couple ? value : -value;
         }
         return value;
@@ -100,7 +102,7 @@ void TriangleEdgeCouple<DoubleType>::calcTriangleEdgeScalarValues() const
     std::ostringstream os;
     os << "Device \"" << region.GetDeviceName() << "\" Region \"" << region.GetName()
        << "\" has " << negative_count << " negative \"ElementEdgeCouple\" values in "
-       << negative_element_count << " triangle elements";
+       << negative_element_count << " out of " << el.size() << " triangle elements with a minimum length of " << minvalue;
     if (!signed_element_edge_couple)
     {
       os << ", values converted to unsigned magnitudes. Set the parameter \"signed_element_edge_couple\" to \"True\" to preserve the sign";
