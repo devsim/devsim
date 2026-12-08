@@ -102,7 +102,7 @@ def max_angle_and_obtuse(pts, tris):
 def couples_and_volumes(xy, tris, ends, signed):
     """Per-edge couples (L/2)*cot(theta) and node volumes 0.25*couple*L; unsigned uses |cot|, as DEVSIM does."""
     n = len(xy)
-    key = lambda a, b: np.minimum(a, b) * n + np.maximum(a, b)
+    key = lambda a, b: np.minimum(a, b) * n + np.maximum(a, b)  # noqa: E731
     index = dict(zip(key(ends[:, 0], ends[:, 1]).tolist(), itertools.count()))
     couples, volumes, count = np.zeros(len(ends)), np.zeros(n), np.zeros(len(ends), int)
     for k in range(3):
