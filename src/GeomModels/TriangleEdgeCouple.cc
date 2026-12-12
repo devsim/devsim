@@ -139,7 +139,7 @@ void TriangleEdgeCouple<DoubleType>::calcTriangleEdgeScalarValues() const
   {
     std::ostringstream os;
     os << "Device \"" << region.GetDeviceName() << "\" Region \"" << region.GetName()
-      << " signed total volume: " << signedTotalVolume
+      << "\" signed total volume: " << signedTotalVolume
       << " unsigned total volume: " << unsignedTotalVolume
       << " total volume: " << totalVolume
       << " signed_element_edge_couple: " << (signed_element_edge_couple ? "True" : "False")
