@@ -29,6 +29,8 @@ devsim.set_parameter(name="signed_element_edge_couple", value=True)
 
 Signed coupling can help address issues with obtuse triangles in Delaunay meshes, but is not guaranteed to work in all situations.  Please note that dependent models such as `EdgeCouple` and ``NodeVolume` will also be signed.  This feature is not implemented for cylindrical simulation.
 
+The test `testing/repro_signed_couples_2d.py` has been added to verify behavior.
+
 Thanks to [@benvial](https://github.com/benvial).
 
 #### 3D: NodeVolume/ElementEdgeCouple use unsigned areas - control volumes sum to more than the device volume when a tetrahedron's circumcenter is outside the element
@@ -42,6 +44,8 @@ devsim.set_parameter(name="signed_element_edge_couple", value=True)
 ```
 
 Signed coupling can help address issues when the circumcenter is outside the tetrahedron in Delaunay meshes, but is not guaranteed to work in all situations.  Please note that dependent models such as `EdgeCouple` and ``NodeVolume` will also be signed.
+
+The test `testing/repro_nodevolume_3d.py` has been added to verify behavior.
 
 Thanks to [@alexlegoshin](https://github.com/alexlegoshin).
 
