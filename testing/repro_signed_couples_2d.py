@@ -1,6 +1,7 @@
 """DEVSIM 2D: built-in |cot| couples/volumes vs signed ones on unfolded, non-Delaunay and Delaunay meshes.
 
 Needs numpy, scipy, devsim. Run: python repro_signed_couples_2d.py  (prints two Markdown tables).
+Added from: https://github.com/devsim/devsim/issues/182
 """
 
 import contextlib

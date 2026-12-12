@@ -37,6 +37,7 @@ void TriangleEdgeCouple<DoubleType>::calcTriangleEdgeScalarValues() const
 
   dsAssert(dimension == 2, "UNEXPECTED");
 
+  // TODO: this needs to be common to both the triangle and tetrahedron element edge couple models
   bool signed_element_edge_couple = false;
   {
     GlobalData &ginst = GlobalData::GetInstance();
@@ -74,9 +75,39 @@ void TriangleEdgeCouple<DoubleType>::calcTriangleEdgeScalarValues() const
   const DoubleType zero = 0.0;
   DoubleType minvalue = 0.0;
 
+  const auto &edge_list = GetRegion().GetEdgeList();
+  std::vector<DoubleType> edge_lengths(edge_list.size());
+  for (size_t i = 0; i < edge_list.size(); ++i)
+  {
+    const auto &edge = edge_list[i];
+    auto length = ConvertPosition<DoubleType>(edge->GetTail()->Position());
+    length -= ConvertPosition<DoubleType>(edge->GetHead()->Position());
+    edge_lengths[i] = length.magnitude();
+  }
+
+  const auto &ttelist = GetRegion().GetTriangleToEdgeList();
+
+  DoubleType unsignedTotalVolume{};
+  DoubleType signedTotalVolume{};
+  DoubleType totalVolume{};
+  DoubleType edgeVolume{};
+  using std::abs;
   for (size_t i = 0; i < el.size(); ++i)
   {
-    const std::array<DoubleType, 3> &v = calcTriangleEdgeCouple(el[i]);
+    const auto &triangle = el[i];
+
+    const std::array<DoubleType, 3> &v = calcTriangleEdgeCouple(triangle);
+
+    const auto &edge_indices = ttelist[triangle->GetIndex()];
+
+    for (size_t j = 0; j < 3; ++j)
+    {
+      edgeVolume = v[j] * edge_lengths[edge_indices[j]->GetIndex()];
+      signedTotalVolume += edgeVolume;
+      unsignedTotalVolume += abs(edgeVolume);
+    }
+    totalVolume += GetVolume<DoubleType>(*triangle);
+
     const size_t indexi = 3*i;
     bool element_has_negative = false;
     std::transform(v.begin(), v.end(), ev.begin() + indexi,
@@ -110,6 +141,17 @@ void TriangleEdgeCouple<DoubleType>::calcTriangleEdgeScalarValues() const
     os << "\n";
     OutputStream::WriteOut(OutputStream::OutputType::INFO, os.str());
   }
+  {
+    std::ostringstream os;
+    os << "Device \"" << region.GetDeviceName() << "\" Region \"" << region.GetName()
+      << " signed total volume: " << signedTotalVolume
+      << " unsigned total volume: " << unsignedTotalVolume
+      << " total volume: " << totalVolume
+      << " signed_element_edge_couple: " << (signed_element_edge_couple ? "True" : "False")
+      << "\n";
+
+    OutputStream::WriteOut(OutputStream::OutputType::INFO, os.str());
+  }
   SetValues(ev);
 }
 
@@ -132,6 +174,7 @@ std::array<DoubleType, 3> TriangleEdgeCouple<DoubleType>::calcTriangleEdgeCouple
     DoubleType ec[3];
 
     const static DoubleType zero = 0.0;
+    const static DoubleType one_half = 0.5;
 
     for (size_t i = 0; i < 3; ++i)
     {
@@ -140,15 +183,14 @@ std::array<DoubleType, 3> TriangleEdgeCouple<DoubleType>::calcTriangleEdgeCouple
       const auto &h0 = edge.GetHead()->Position();
       const auto &h1 = edge.GetTail()->Position();
 
-      const auto &hop = nodes[i]->Position();
-      Vector<DoubleType> vop(-hop.Getx(), -hop.Gety(), -hop.Getz());
+      Vector<DoubleType> vop = -ConvertPosition<DoubleType>(nodes[i]->Position());
 
 
       // This is the vector from the triangle center to the midpoint of the
       // edge and should be equivalent to doing the cross product
-      Vector<DoubleType> vm(h0.Getx(), h0.Gety(), h0.Getz());
-      vm += Vector<DoubleType>(h1.Getx(), h1.Gety(), h1.Getz());
-      vm *= 0.5;
+      Vector<DoubleType> vm = ConvertPosition<DoubleType>(h0);
+      vm += ConvertPosition<DoubleType>(h1);
+      vm *= one_half;
       vop += vm; // vector from opposite node to edge midpoint
       vm -= vc; // vector from triangle center to edge midpoint
 

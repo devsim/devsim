@@ -78,6 +78,8 @@ dio2_element_2d
 mos_2d 
 mos_2d_restart
 mos_2d_restart2
+repro_nodevolume_3d
+repro_signed_couples_2d
 )
 FOREACH(I ${NEWPY3TESTS})
     ADD_TEST("testing/${I}" ${RUNDIFFTEST} --testexe ${DEVSIM_PY3} --args ${I}.py --golden ${GOLDENDIR}/testing --output ${I}.out --working ${RUNDIR})

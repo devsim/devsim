@@ -75,5 +75,9 @@ Vector<DoubleType> GetTriangleCenter2d(const Vector<DoubleType> &, const Vector<
 
 template <typename DoubleType>
 Vector<DoubleType> GetTriangleCenter3d(const Vector<DoubleType> &, const Vector<DoubleType> &, const Vector<DoubleType> &);
+
+template <typename DoubleType>
+DoubleType GetVolume(const Triangle &);
+
 #endif
 

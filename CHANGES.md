@@ -5,46 +5,84 @@
 
 Please see the release notes in `doc/devsim.pdf` or at [https://devsim.net](https://devsim.net) for more detailed information about changes.
 
-## Version 2.12.1
+## Version 2.13.0
 
-* [#182](https://github.com/devsim/devsim/issues/182) Signed triangle edge coupling
+### Correct Fermi integral approximations
+
+* [#183](https://github.com/devsim/devsim/issues/183)
+
+Corrected the inverse Fermi approximation coefficients and the derivative of its high-density expansion. Added `testing/Fermi2.py` and `testing/Fermi2_float128.py` to compare the inverse approximation against an `mpmath` reference and report round-trip results for standard and extended precision.
+
+Thanks to [@wonjangchoi](https://github.com/wonjangchoi) for suggesting this feature.
+
+### Meshing
+
+#### Signed triangle edge coupling
+
+* [#182](https://github.com/devsim/devsim/issues/182)
 
 For 2D triangular meshes, `ElementEdgeCouple` now reports negative coupling values and the number of affected elements. Values remain nonnegative by default. To retain their signs, set the following parameter:
+
 ```
 devsim.set_parameter(name="signed_element_edge_couple", value=True)
 ```
-Signed coupling can help address issues with obtuse triangles in Delaunay meshes, but is not guaranteed to work in all situations.  Please note that dependent models such as `EdgeCouple` and ``NodeVolume` will also be signed.  This feature is not implemented for cylindrical simulation.
 
-*This experimental feature is subject to change.*
+Signed coupling can help address issues with obtuse triangles in Delaunay meshes, but is not guaranteed to work in all situations.  Please note that dependent models such as `EdgeCouple` and ``NodeVolume` will also be signed.  This feature is not implemented for cylindrical simulation.
 
 Thanks to [@benvial](https://github.com/benvial).
 
-* [#155](https://github.com/devsim/devsim/issues/155) pylance compatible docstrings
+#### 3D: NodeVolume/ElementEdgeCouple use unsigned areas - control volumes sum to more than the device volume when a tetrahedron's circumcenter is outside the element
+
+* [#171](https://github.com/devsim/devsim/issues/171)
+
+For 3D tetrahedral meshes, `ElementEdgeCouple` now calculated negative coupling values.  Values remain nonnegative by default. To retain their signs, set the following parameter:
+
+```
+devsim.set_parameter(name="signed_element_edge_couple", value=True)
+```
+
+Signed coupling can help address issues when the circumcenter is outside the tetrahedron in Delaunay meshes, but is not guaranteed to work in all situations.  Please note that dependent models such as `EdgeCouple` and ``NodeVolume` will also be signed.
+
+Thanks to [@alexlegoshin](https://github.com/alexlegoshin).
+
+#### mesh diagnostics for 2d/3d
+
+* [#185](https://github.com/devsim/devsim/issues/185)
+
+Print mesh diagnostics to screen when evaluating `ElementEdgeCouple` in both 2D and 3D.  For the entire mesh region, the unsigned volume calculated from the model, the signed volume, as well as the actual element volume from its node coordinates are presented.
+
+
+#### non delaunay mesh elements
+
+* [#31](https://github.com/devsim/devsim/issues/31)
+
+Closing this issue as it appears that other work in this release will improve simulation results for meshes with circumcenters outside of their elements.  It is beyond the scope of this work to address elements which are non Delaunay or poor quality meshes in general.
+
+### Python
+
+#### pylance compatible docstrings
+
+* [#155](https://github.com/devsim/devsim/issues/155)
 
 Added `devsim.error` exception to the `.pyi` file.
 
 Thanks to [@CAOShurong](https://github.com/CAOShurong).
 
-* [#184](https://github.com/devsim/devsim/issues/184) Remove `__version__` attribute
+#### Remove `__version__` attribute
+
+* [#184](https://github.com/devsim/devsim/issues/184)
 
 PEP 396, which proposed standardizing a `__version__` module attribute, was withdrawn. Use
+
 ```
 importlib.metadata.version("devsim")
 ```
 
-to get the installed package version, or
+to get the installed package version or
 
 ```
 devsim.get_parameter(name="info")["version"]
 ```
-
-to get DEVSIM's runtime version.
-
-* [#183](https://github.com/devsim/devsim/issues/183) Correct Fermi integral approximations
-
-Corrected the inverse Fermi approximation coefficients and the derivative of its high-density expansion. Added `testing/Fermi2.py` and `testing/Fermi2_float128.py` to compare the inverse approximation against an `mpmath` reference and report round-trip results for standard and extended precision.
-
-Thanks to [@wonjangchoi](https://github.com/wonjangchoi) for suggesting this feature.
 
 ## Version 2.12.0
 

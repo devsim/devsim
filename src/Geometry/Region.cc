@@ -262,14 +262,6 @@ void Region::SetNodeIndexes()
   {
     const_cast<NodePtr>(nodeList[i])->SetIndex(i);
   }
-#if 0
-  std::ostringstream os;
-  for (size_t i = 0; i < nodeList.size(); ++i)
-  {
-    os << "Node " << nodeList[i]->GetIndex() << "\n";
-  }
-  GeometryStream::WriteOut(OutputStream::OutputType::INFO, *this, os.str());
-#endif
 }
 
 /// then edges
@@ -351,7 +343,7 @@ void Region::CreateNodeToTriangleList()
 }
 
 /// Requires Node Indexes to be set
-/// Blatant ripoff of CreateNodeToTriangleList
+/// Similar idea to CreateNodeToTriangleList
 void Region::CreateNodeToTetrahedronList()
 {
   nodeToTetrahedronList.clear();
@@ -359,13 +351,10 @@ void Region::CreateNodeToTetrahedronList()
   for (size_t i = 0; i < tetrahedronList.size(); ++i)
   {
     ConstTetrahedronPtr ctp = tetrahedronList[i];
-//    std::cerr << "ctp " << ctp->GetIndex() << "\n";
     const auto &nodes = ctp->GetNodeList();
-//    dsAssert(nodes.size() == 4, "UNEXPECTED");
     for (size_t j = 0; j < nodes.size(); ++j)
     {
       nodeToTetrahedronList[nodes[j]->GetIndex()].push_back(ctp);
-//      std::cerr << nodes[j]->GetIndex() << " " << j << " " << ctp->GetIndex() << "\n";
     }
   }
 
@@ -496,13 +485,6 @@ void Region::CreateTetrahedronToEdgeDataList()
   tetrahedronToEdgeDataList.clear();
   tetrahedronToEdgeDataList.resize(tetrahedronList.size());
 
-#if 0
-  for (size_t i = 0; i < tetrahedronList.size(); ++i)
-  {
-    tetrahedronToEdgeList[i].resize(6);
-  }
-#endif
-
   for (size_t i = 0; i < edgeToTetrahedronList.size(); ++i)
   {
     ConstEdgePtr eptr = edgeList[i];
@@ -515,7 +497,7 @@ void Region::CreateTetrahedronToEdgeDataList()
 
       ConstTriangleList &trl = tetrahedronToTriangleList[teindex];
 
-      EdgeData *edata = new EdgeData();
+      std::unique_ptr<EdgeData> edata = std::make_unique<EdgeData>();
       edata->edge = eptr;
       const size_t eindex = eptr->GetIndex();
       size_t trindex = 0;
@@ -537,19 +519,35 @@ void Region::CreateTetrahedronToEdgeDataList()
         }
       }
       dsAssert(trindex == 2, "UNEXPECTED");
-      el.push_back(edata);
-#if 0
-      const ConstNodeList &nl = (*tit)->GetNodeList();
-      for (size_t j = 0; j < 6; ++j)
       {
-        ConstNodePtr np = nl[j];
-        if (!((np == eptr->GetHead()) || (np == eptr->GetTail())))
+/**
+def order_adjacent_faces(va, vb, vp, vq, f_p, f_q):
+    """
+    Orders the two face centers (f_p on face a-b-p, f_q on face a-b-q)
+    consistently around the directed edge va -> vb.
+    """
+    s = np.dot(np.cross(vb - va, vp - va), vq - va)
+    if s >= 0:
+        return f_p, f_q
+    else:
+        return f_q, f_p
+**/
+        // order the adjacent faces consistently around the directed edge va -> vb
+        // this is needed later for signed coupling calculations in ElementEdgeCouple model
+        Vector<double> va = eptr->GetHead()->Position();
+        Vector<double> vba = eptr->GetTail()->Position() - va;
+        Vector<double> vpa = edata->nodeopp[0]->Position() - va;
+        Vector<double> vqa = edata->nodeopp[1]->Position() - va;
+
+        auto s = (vba.cross_prod(vpa)).dot_prod(vqa);
+        if (s < 0)
         {
-          el[j] = eptr;
-          break;
+          std::swap(edata->triangle[0], edata->triangle[1]);
+          std::swap(edata->triangle_index[0], edata->triangle_index[1]);
+          std::swap(edata->nodeopp[0], edata->nodeopp[1]);
         }
       }
-#endif
+      el.push_back(edata.release());
     }
   }
 }
@@ -608,17 +606,17 @@ void Region::CreateTetrahedronToTriangleList()
     tetrahedronToTriangleList[i].resize(4);
   }
 
+  // Note that tetrahedronToTriangleList[tindex] stores the triangles opposite
+  // the corresponding node on the tetrahedron
   for (size_t i = 0; i < triangleList.size(); ++i)
   {
     ConstTrianglePtr tptr = triangleList[i];
+    const auto &trnl = (tptr)->GetNodeList();
     const ConstTetrahedronList &tlist = triangleToTetrahedronList[i];
     for (ConstTetrahedronList::const_iterator tit = tlist.begin(); tit != tlist.end(); ++tit)
     {
       const size_t tindex = (*tit)->GetIndex();
-
       const auto &nl = (*tit)->GetNodeList();
-
-      const auto &trnl = (tptr)->GetNodeList();
 
       ConstTriangleList &el = tetrahedronToTriangleList[tindex];
       for (size_t j = 0; j < 4; ++j)
@@ -703,18 +701,6 @@ void Region::FinalizeMesh()
 
   if (!tetrahedronList.empty())
   {
-#if 0
-    for (size_t i = 0; i < tetrahedronList.size(); ++i)
-    {
-      std:: cerr << "HELP " << i;
-      const ConstNodeList &cnl = tetrahedronList[i]->GetNodeList();
-      for (size_t j = 0; j < 4; ++j)
-      {
-        std::cerr << " " << cnl[j]->GetIndex();
-      }
-      std::cerr << "\n";
-    }
-#endif
     CreateNodeToTetrahedronList();
     CreateEdgeToTetrahedronList();
     CreateTriangleToTetrahedronList();
@@ -1218,10 +1204,6 @@ size_t Region::GetBaseEquationNumber() const
 size_t Region::GetMaxEquationNumber() const
 {
     size_t s = baseeqnnum + numequations * nodeList.size() - 1;
-#if 0
-    os << GetName() << " has base equation number of " << baseeqnnum << "\n";
-    os << GetName() << " has max equation number of " << s << "\n";
-#endif
     return s;
 }
 
@@ -1278,11 +1260,6 @@ void Region::Update(const std::vector<DoubleType> &result)
 
             absError += aerr;
             relError += rerr;
-
-#if 0
-            os << GetName() << " " << eqname << " " << var
-                      << " " << aerr << " " << rerr << "\n";
-#endif
         }
 }
 
