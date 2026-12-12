@@ -18,6 +18,9 @@ with contextlib.redirect_stdout(io.StringIO()):
     from devsim.python_packages import model_create as mc
     from devsim.python_packages import simple_physics as sp
 
+devsim.set_parameter(name="signed_element_edge_couple", value=True)
+is_signed_devsim = devsim.get_parameter(name="signed_element_edge_couple")
+
 UM = 1e-4  # cm per micron
 LENGTH, HEIGHT, NX, NY = 0.8, 0.08, 80, 4  # um
 DOPING = 1e17
@@ -25,7 +28,7 @@ JUNCTION = LENGTH / 2 + LENGTH / NX / 2
 BIASES = (0.0, -1.0, -2.0)
 AREA = LENGTH * HEIGHT * UM**2
 CELL = LENGTH / NX * HEIGHT / NY
-print("devsim", version("devsim"), "numpy", version("numpy"), "scipy", version("scipy"))
+#print("devsim", version("devsim"), "numpy", version("numpy"), "scipy", version("scipy"))
 
 
 def grid(jitter, seed):
@@ -198,10 +201,15 @@ def geometry(name, pts, tris):
         devsim.get_node_model_values(device=name, region="si", name="NodeVolume")
     )
     c_abs, v_abs, _ = couples_and_volumes(xy, t, ends, False)
-    assert np.allclose(ec, c_abs, rtol=1e-10, atol=0) and np.allclose(
-        nv, v_abs, rtol=1e-10, atol=0
-    ), "DEVSIM != |cot| formula"
+    if not is_signed_devsim:
+        assert np.allclose(ec, c_abs, rtol=1e-10, atol=0) and np.allclose(
+            nv, v_abs, rtol=1e-10, atol=0
+        ), "DEVSIM != |cot| formula"
     c_sgn, v_sgn, count = couples_and_volumes(xy, t, ends, True)
+    if is_signed_devsim:
+        assert np.allclose(ec, c_sgn, rtol=1e-10, atol=0) and np.allclose(
+            nv, v_sgn, rtol=1e-10, atol=0
+        ), "DEVSIM != cot formula"
     interior = count == 2
     boundary_node = np.zeros(len(xy), bool)
     boundary_node[ends[~interior].ravel()] = True

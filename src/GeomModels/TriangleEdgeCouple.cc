@@ -74,6 +74,7 @@ void TriangleEdgeCouple<DoubleType>::calcTriangleEdgeScalarValues() const
   size_t negative_element_count = 0;
   const DoubleType zero = 0.0;
   DoubleType minvalue = 0.0;
+  const static DoubleType one_half = 0.5;
 
   const auto &edge_list = GetRegion().GetEdgeList();
   std::vector<DoubleType> edge_lengths(edge_list.size());
@@ -127,6 +128,8 @@ void TriangleEdgeCouple<DoubleType>::calcTriangleEdgeScalarValues() const
       ++negative_element_count;
     }
   }
+  signedTotalVolume *= one_half;
+  unsignedTotalVolume *= one_half;
 
   if (negative_count > 0)
   {

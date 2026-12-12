@@ -126,7 +126,7 @@ DoubleType GetTetrahedronVolume(std::span<ConstNodePtr const> nodes)
 
   const auto &cp = vecs[0].cross_prod(vecs[1]);
   const auto &dp = vecs[2].dot_prod(cp);
-  static const DoubleType one_six = DoubleType(6.0);
+  static const DoubleType one_six = 1.0 / DoubleType(6.0);
   return abs(dp) * one_six;
 
 }
