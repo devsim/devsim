@@ -315,11 +315,11 @@ def sweep(name, pts, tris, signed):
 CASES = [
     ("right-angle", 0.0, 3, False),
     ("jitter 0.05 s3", 0.05, 3, False),
-    ("jitter 0.05 s3 Delaunay", 0.05, 3, True),
+    #    ("jitter 0.05 s3 Delaunay", 0.05, 3, True),
     ("jitter 0.35 s3", 0.35, 3, False),
-    ("jitter 0.35 s3 Delaunay", 0.35, 3, True),
+    #    ("jitter 0.35 s3 Delaunay", 0.35, 3, True),
     ("jitter 0.35 s8", 0.35, 8, False),
-    ("jitter 0.35 s8 Delaunay", 0.35, 8, True),
+    #    ("jitter 0.35 s8 Delaunay", 0.35, 8, True),
 ]
 A, B, ref = [], [], None
 for k, (label, jit, seed, dela) in enumerate(CASES):

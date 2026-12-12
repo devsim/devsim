@@ -1,6 +1,3 @@
-import platform
-from importlib.metadata import version
-
 import devsim
 import mpmath as mp
 
@@ -38,14 +35,6 @@ def devsim_eval(xs, exprs):
     return out
 
 
-print(
-    "devsim",
-    version("devsim"),
-    "|",
-    platform.platform(),
-    "| python",
-    platform.python_version(),
-)
 inv, rt = devsim_eval(XS, ["InvFermi(xv)", "Fermi(InvFermi(xv))"])
 print(
     f"{'x':>10} {'DEVSIM InvFermi':>16} {'exact eta':>12} {'diff':>10} {'diff[mV]':>9} {'Fermi(InvFermi(x))/x':>21}"
