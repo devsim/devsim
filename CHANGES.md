@@ -27,7 +27,7 @@ For 2D triangular meshes, `ElementEdgeCouple` now reports negative coupling valu
 devsim.set_parameter(name="signed_element_edge_couple", value=True)
 ```
 
-Signed coupling can help address issues with obtuse triangles in Delaunay meshes, but is not guaranteed to work in all situations.  Please note that dependent models such as `EdgeCouple` and ``NodeVolume` will also be signed.  This feature is not implemented for cylindrical simulation.
+Signed coupling can help address issues with obtuse triangles in Delaunay meshes, but is not guaranteed to work in all situations.  Please note that dependent models such as `EdgeCouple` and `NodeVolume` will also be signed.  This feature is not implemented for cylindrical simulation.
 
 The test `testing/repro_signed_couples_2d.py` has been added to verify behavior.
 
@@ -43,7 +43,7 @@ For 3D tetrahedral meshes, `ElementEdgeCouple` now calculated negative coupling 
 devsim.set_parameter(name="signed_element_edge_couple", value=True)
 ```
 
-Signed coupling can help address issues when the circumcenter is outside the tetrahedron in Delaunay meshes, but is not guaranteed to work in all situations.  Please note that dependent models such as `EdgeCouple` and ``NodeVolume` will also be signed.
+Signed coupling can help address issues when the circumcenter is outside the tetrahedron in Delaunay meshes, but is not guaranteed to work in all situations.  Please note that dependent models such as `EdgeCouple` and `NodeVolume` will also be signed.
 
 The test `testing/repro_nodevolume_3d.py` has been added to verify behavior.
 

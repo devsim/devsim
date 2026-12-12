@@ -48,14 +48,6 @@ void TriangleEdgeCouple<DoubleType>::calcTriangleEdgeScalarValues() const
       if (bent.first)
       {
         signed_element_edge_couple = bent.second;
-        if (signed_element_edge_couple)
-        {
-          std::ostringstream os;
-          os << "Device \"" << region.GetDeviceName() <<
-             "\" Region \"" << region.GetName()
-             << "\" database entry \"signed_element_edge_couple\" is \"True\"\n";
-          OutputStream::WriteOut(OutputStream::OutputType::INFO, os.str());
-        }
       }
       else
       {
