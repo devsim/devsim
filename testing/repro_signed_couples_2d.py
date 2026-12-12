@@ -7,7 +7,6 @@ Added from: https://github.com/devsim/devsim/issues/182
 import contextlib
 import io
 import itertools
-from importlib.metadata import version
 
 import numpy as np
 from scipy.interpolate import LinearNDInterpolator
@@ -28,7 +27,7 @@ JUNCTION = LENGTH / 2 + LENGTH / NX / 2
 BIASES = (0.0, -1.0, -2.0)
 AREA = LENGTH * HEIGHT * UM**2
 CELL = LENGTH / NX * HEIGHT / NY
-#print("devsim", version("devsim"), "numpy", version("numpy"), "scipy", version("scipy"))
+# print("devsim", version("devsim"), "numpy", version("numpy"), "scipy", version("scipy"))
 
 
 def grid(jitter, seed):

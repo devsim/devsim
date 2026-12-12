@@ -12,6 +12,7 @@ import devsim
 devsim.set_parameter(name="signed_element_edge_couple", value=True)
 is_signed_devsim = devsim.get_parameter(name="signed_element_edge_couple")
 
+
 def det3(a, b, c):
     return (
         a[0] * (b[1] * c[2] - b[2] * c[1])
