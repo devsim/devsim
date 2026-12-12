@@ -75,7 +75,7 @@ jobs:
           gh release upload "$TAG" dist/*.whl
           echo "Asset uploaded to release $TAG."
       - name: Upload wheel artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: wheels-${{ runner.os }}-${{ runner.arch }}
           path: dist/*.whl
@@ -123,7 +123,7 @@ jobs:
           gh release upload "$TAG" dist/*.whl
           echo "Asset uploaded to release $TAG."
       - name: Upload wheel artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: wheels-${{ runner.os }}-${{ runner.arch }}
           path: dist/*.whl
