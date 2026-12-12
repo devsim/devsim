@@ -21,7 +21,7 @@ Thanks to [@wonjangchoi](https://github.com/wonjangchoi) for suggesting this fea
 
 * [#182](https://github.com/devsim/devsim/issues/182)
 
-For 2D triangular meshes, `ElementEdgeCouple` now reports negative coupling values and the number of affected elements. Values remain nonnegative by default. To retain their signs, set the following parameter:
+For 2D triangular meshes, `ElementEdgeCouple` now reports negative coupling values and the number of affected elements. Values remain unsigned by default. To retain their signs, set the following parameter:
 
 ```
 devsim.set_parameter(name="signed_element_edge_couple", value=True)
@@ -37,7 +37,7 @@ Thanks to [@benvial](https://github.com/benvial).
 
 * [#171](https://github.com/devsim/devsim/issues/171)
 
-For 3D tetrahedral meshes, `ElementEdgeCouple` now calculated negative coupling values.  Values remain nonnegative by default. To retain their signs, set the following parameter:
+For 3D tetrahedral meshes, `ElementEdgeCouple` now calculated negative coupling values.  Values remain unsigned by default. To retain their signs, set the following parameter:
 
 ```
 devsim.set_parameter(name="signed_element_edge_couple", value=True)
