@@ -1,0 +1,21 @@
+{
+  "C_Cpp.default.compileCommands": [
+    "${workspaceFolder}/build/devsim/compile_commands.json"
+  ],
+  "clangd.arguments": [
+    "--compile-commands-dir=${workspaceFolder}/build/devsim",
+    "--header-insertion=iwyu",
+    "--header-insertion-decorators=false",
+    "--clang-tidy",
+    "--completion-style=detailed"
+  ],
+  "clangd.checkUpdates": false,
+  "[cpp]": {
+    "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd",
+    "editor.formatOnSave": false
+  },
+  "[c]": {
+    "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd",
+    "editor.formatOnSave": false
+  }
+}
