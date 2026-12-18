@@ -68,5 +68,10 @@ Vector<DoubleType> GetCenter(const Tetrahedron &);
 template <typename DoubleType>
 Vector<DoubleType> GetTetrahedronCenter(std::span<ConstNodePtr> nodes);
 
+template <typename DoubleType>
+DoubleType GetVolume(const Tetrahedron &);
+
+template <typename DoubleType>
+DoubleType GetTetrahedronVolume(std::span<ConstNodePtr> nodes);
 #endif
 

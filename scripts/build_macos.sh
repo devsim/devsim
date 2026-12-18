@@ -46,6 +46,7 @@ done
 mkdir -p build/symdiff
 ${CMAKE} \
     ${ARCH_ARG} \
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
     -DCMAKE_CXX_FLAGS:STRING="${CMAKE_CXX_FLAGS}" \
     -DCMAKE_BUILD_TYPE=RELEASE \
     -DCMAKE_CXX_COMPILER=${CXX} \
@@ -60,6 +61,7 @@ ${CMAKE} \
 mkdir -p build/umfpack_lgpl
 ${CMAKE} \
     ${ARCH_ARG} \
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
     -DCMAKE_C_COMPILER=${CC} \
     -DCMAKE_BUILD_TYPE=RELEASE \
     -B build/umfpack_lgpl \
@@ -69,6 +71,7 @@ ${CMAKE} \
 mkdir -p build/devsim
 ${CMAKE} \
     ${ARCH_ARG} \
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
     -DCMAKE_BUILD_TYPE=RELEASE \
     -DCMAKE_CXX_COMPILER=${CXX} \
     -DCMAKE_C_COMPILER=${CC} \

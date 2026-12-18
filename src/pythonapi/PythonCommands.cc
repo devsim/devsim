@@ -264,9 +264,6 @@ DEVSIM_MODULE_INIT(void)
 
     PyModule_AddObject(module, "error", st->error);
 
-    //https://www.python.org/dev/peps/pep-0396/
-    PyDict_SetItemString(PyModule_GetDict(module), "__version__", PyUnicode_FromString(DEVSIM_VERSION_STRING));
-
     try {
       devsim_initialization();
     }
@@ -296,9 +293,6 @@ static int devsim_exec(PyObject *module)
     return -1;
   if (PyModule_AddObjectRef(module, "error", st->error) < 0)
     return -1;
-  if (PyModule_AddStringConstant(module, "__version__", DEVSIM_VERSION_STRING) < 0)
-    return -1;
-
   try {
     devsim_initialization();
   }

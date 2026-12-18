@@ -7,6 +7,7 @@ AllowShortFunctionsOnASingleLine: Empty
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
 BreakBeforeBraces: Allman
+BreakTemplateDeclarations: Yes
 ColumnLimit: 120
 ConstructorInitializerIndentWidth: 4
 ContinuationIndentWidth: 4
@@ -14,8 +15,8 @@ DerivePointerAlignment: false
 IndentCaseLabels: false
 IndentWidth: 2
 NamespaceIndentation: None
-PointerAlignment: Left
-ReferenceAlignment: Left
+PointerAlignment: Right
+ReferenceAlignment: Right
 ReflowComments: false
 SortIncludes: false
 TabWidth: 2

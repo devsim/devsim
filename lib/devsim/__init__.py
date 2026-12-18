@@ -24,7 +24,6 @@ _blas_env = _math_libs.apply_scipy_openblas_fallback()
 
 try:
     from .devsim_py3 import *  # noqa: F403
-    from .devsim_py3 import __version__  # noqa: F401
     from .devsim_py3 import get_parameter
     from .devsim_py3 import reset_devsim
 finally:

@@ -190,9 +190,25 @@ Vector<DoubleType> GetTriangleCenter(const Vector<DoubleType> &v0, const Vector<
   return ret;
 }
 
+template <typename DoubleType>
+DoubleType GetVolume(const Triangle &tr)
+{
+  const auto &nodes = tr.GetNodeList();
+
+  const Vector<DoubleType> &v0  = ConvertPosition<DoubleType>(nodes[0]->Position());
+  const Vector<DoubleType> &v10 = ConvertPosition<DoubleType>(nodes[1]->Position()) - v0;
+  const Vector<DoubleType> &v20 = ConvertPosition<DoubleType>(nodes[2]->Position()) - v0;
+  static const DoubleType half = DoubleType(0.5);
+  const auto vol = half * magnitude( v10.cross_prod(v20));
+  return vol;
+}
+
+
 template Vector<double> GetCenter(const Triangle &);
+template double GetVolume(const Triangle &);
 #ifdef DEVSIM_EXTENDED_PRECISION
 #include "Float128.hh"
 template Vector<float128> GetCenter(const Triangle &);
+template float128 GetVolume(const Triangle &);
 #endif
 

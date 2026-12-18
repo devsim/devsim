@@ -9,6 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 #define TRIANGLE_EDGE_COUPLE_HH
 
 #include "TriangleEdgeModel.hh"
+#include <array>
 
 template <typename T>
 class Vector;
@@ -28,7 +29,7 @@ class TriangleEdgeCouple : public TriangleEdgeModel {
         TriangleEdgeCouple();
         TriangleEdgeCouple(const TriangleEdgeCouple &);
         TriangleEdgeCouple &operator=(const TriangleEdgeCouple &);
-        Vector<DoubleType> calcTriangleEdgeCouple(ConstTrianglePtr) const;
+        std::array<DoubleType, 3> calcTriangleEdgeCouple(ConstTrianglePtr) const;
         void calcTriangleEdgeScalarValues() const;
 };
 #endif

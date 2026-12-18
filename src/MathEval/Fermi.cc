@@ -39,7 +39,7 @@ template <typename T>
 T Joyce(T r)
 {
     //static const T sqrt1_8 = 1.0/sqrt(8.);
-    static const T sqrt1_8 = 0.5 * boost::math::constants::one_div_root_pi<T>();
+    static const T sqrt1_8 = boost::math::constants::one_div_root_two<T>() / static_cast<T>(2);
     static const T c1 = -4.9500897298752622e-3;
     static const T c2 =  1.4838577128872821e-4;
     static const T c3 = -4.4256301190009895e-6;
@@ -61,7 +61,7 @@ template <typename T>
 T dJoycedx(T r)
 {
     //static const double sqrt1_8 = 1.0/sqrt(8.);
-    static const T sqrt1_8 = 0.5 * boost::math::constants::one_div_root_pi<T>();
+    static const T sqrt1_8 = boost::math::constants::one_div_root_two<T>() / static_cast<T>(2);
     static const T c1 = -2.0*4.9500897298752622e-3;
     static const T c2 =  3.0*1.4838577128872821e-4;
     static const T c3 = -4.0*4.4256301190009895e-6;
@@ -83,7 +83,7 @@ T Expansion(T r)
 {
     /// M_PI_4 = pi/4
     // static const T d1 = 3./4.* sqrt(M_PI);
-    static const T d1 = boost::math::constants::three_quarters_pi<T>();
+    static const T d1 = 3./4. * boost::math::constants::root_pi<T>();
     //static const T d2 = 4./3.;
     static const T d2 = static_cast<T>(4.)/static_cast<T>(3.);
     //static const T d3 = - M_PI * M_PI/6;
@@ -110,7 +110,7 @@ T dExpansiondx(T r)
         static const T d1 = 3./4. * boost::math::constants::root_pi<T>();
         //static const double d2 = 1.0/3.0;
         static const T d2 = boost::math::constants::third<T>();
-        T sum = d0 * pow(d1 * r, d2) / Expansion(r);
+        T sum = d0 * pow(d1 * r, d2) / (Expansion(r) - offset);
         return sum;
 }
 

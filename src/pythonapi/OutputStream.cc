@@ -33,13 +33,19 @@ void OutputStream::WriteOut(OutputType ot, Verbosity_t verbosity, const std::str
 
   auto print_function = [](auto &m)->void {
     PyObject *tc = PySys_GetObject("stdout");
-    if (!tc)
+    // in Python 3.10 immediately call NewRef (not available in 3.9)
+    if (tc)
+    {
+      Py_INCREF(tc);
+    }
+    else
     {
       std::cerr << "Could not find output channel!";
       Py_Exit(-1);
     }
     PyFile_WriteString(m.c_str(), tc);
     PyObject_CallMethod(tc, "flush", "");
+    Py_DECREF(tc);
   };
 
   if (ot == OutputType::INFO)
