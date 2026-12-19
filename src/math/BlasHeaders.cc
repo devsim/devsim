@@ -52,12 +52,13 @@ void external_zrotg(std::complex<double> *a, std::complex<double> *b, std::compl
 
 extern "C"
 {
+#if defined(USE_MKL_PARDISO)
 using PARDISO_signature = void ( void *,    const int *, const int *, const int *,
                    const int *, const int *, const void *,    const int *,
                    const int *, int *, const int *, int *,
                    const int *, void *,    void *,          int * );
 using mkl_get_version_string_signature = void (char *, int);
-
+#endif
 
 typedef void (dgetrf_signature)( int *m, int *n, double *a, int *lda, int *ipiv, int *info );
 typedef void (zgetrf_signature)( int *m, int *n, doublecomplex *a, int *lda, int *ipiv, int *info );
@@ -86,9 +87,11 @@ struct blas_table {
   inline static drotg_signature *drotg;
   inline static zrotg_signature *zrotg;
 
+#if defined(USE_MKL_PARDISO)
 // PARDISO
   inline static PARDISO_signature *PARDISO;
   inline static mkl_get_version_string_signature *mkl_get_version_string;
+#endif
 
 // BLAS SYMBOL MANGLING
   inline static std::string blas_prefix_name;
@@ -97,6 +100,7 @@ struct blas_table {
 };
 }
 
+#if defined(USE_MKL_PARDISO)
 void PARDISO( void *a, const int *b, const int *c, const int *d,
                    const int *e, const int *f, const void *g, const int *h,
                    const int *i, int *j, const int *k, int *l,
@@ -111,6 +115,7 @@ void mkl_get_version_string(char *s, int l)
   dsAssert(blas_table::mkl_get_version_string, "mkl_get_version_string");
   blas_table::mkl_get_version_string(s, l);
 }
+#endif
 
 void external_dgetrf( int *m, int *n, double *a, int *lda, int *ipiv, int *info )
 {
@@ -184,8 +189,10 @@ struct symtable {
 
 static symtable math_function_table[] = {
   // PARDISO
+#if defined(USE_MKL_PARDISO)
   {"PARDISO",  reinterpret_cast<void **>(&blas_table::PARDISO)},
   {"mkl_get_version_string",   reinterpret_cast<void **>(&blas_table::mkl_get_version_string)},
+#endif
 #if defined(USE_LAPACK)
   {TOSTRING(external_dgetrf), reinterpret_cast<void **>(&blas_table::dgetrf)},
   {TOSTRING(external_zgetrf), reinterpret_cast<void **>(&blas_table::zgetrf)},
@@ -198,7 +205,6 @@ static symtable math_function_table[] = {
 
 void clear_table()
 {
-  // TODO: dlclose reference count too?
   for (auto &entry : math_function_table)
   {
     *entry.function_pointer = nullptr;
@@ -238,8 +244,6 @@ std::string get_symbol_name(std::string orig)
 
 LoaderMessages_t LoadBlasDLL(std::string dllname, std::string &errors, bool replace)
 {
-  // consider if the dll is already open, by using RTLD_NOLOAD first
-  //https://stackoverflow.com/questions/34073051/when-we-are-supposed-to-use-rtld-deepbind
 #if defined(_WIN32)
   HINSTANCE__ *dll_p = LoadLibrary(dllname.c_str());
   if (!dll_p)
@@ -358,11 +362,13 @@ LoaderMessages_t LoadFromEnvironment(const std::string &devsim_math_libs, std::s
       os << "ALL BLAS/LAPACK LOADED";
       done = true;
     }
+#if defined(USE_MKL_PARDISO)
     else if (status == LoaderMessages_t::MKL_LOADED)
     {
       os << "Intel MKL with PARDISO LOADED";
       done = true;
     }
+#endif
     else if (status == LoaderMessages_t::MISSING_DLL)
     {
       os << "MISSING DLL";
@@ -373,33 +379,20 @@ LoaderMessages_t LoadFromEnvironment(const std::string &devsim_math_libs, std::s
     }
     os << "\n";
     OutputStream::WriteOut(OutputStream::OutputType::INFO, os.str());
-
-#if 0
-    if (!loaded)
-    {
-      std::ostringstream os;
-      os << "Could not find Intel MKL. The maximum tested version is \"" << tested_dll_name << "\"\n";
-      loaded = LoadBlasDLL(dll_name, errors);
-    }
-#endif
   }
   return GetMathStatus();
 }
 
+#if defined(USE_MKL_PARDISO)
 LoaderMessages_t LoadIntelMKL(std::string &errors)
 {
   LoaderMessages_t ret = LoaderMessages_t::MISSING_DLL;
   ClearBlasFunctions();
 
 #if defined(__APPLE__)
-  // Intel MKL discontinued for macOS
-  return ret;
-// This should always be available through symlink
-  const std::string default_name = "libmkl_rt.dylib";
-  const std::string prefix_name = "libmkl_rt.";
-  const std::string suffix_name = ".dylib";
-#elif defined(__linux__)
-// This should always be available through symlink
+#error "Intel MKL discontinued for macOS"
+#elif defined(__linux__) && defined(__x86_64__)
+  // This should always be available through symlink
   const std::string default_name = "libmkl_rt.so";
   const std::string prefix_name = "libmkl_rt.so.";
   const std::string suffix_name = "";
@@ -410,13 +403,12 @@ LoaderMessages_t LoadIntelMKL(std::string &errors)
 #else
 #error "MKL LIBRARY RT DLL NOT DEFINED FOR PLATFORM"
 #endif
-
   errors.clear();
+
   ret = LoadBlasDLL(default_name, errors, true);
 
-  const size_t max_tested_version = 2;
   const size_t min_version_to_test_for = 1;
-  const size_t max_version_to_test_for = 5;
+  const size_t max_version_to_test_for = 9;
   size_t actual_version = size_t(-1);
   std::string dll_name;
   for (size_t i = min_version_to_test_for; i <= max_version_to_test_for; ++i)
@@ -433,27 +425,22 @@ LoaderMessages_t LoadIntelMKL(std::string &errors)
 
   if (actual_version == size_t(-1))
   {
-    std::string tested_dll_name = prefix_name + std::to_string(max_tested_version) + suffix_name;
+    std::string tested_dll_name = prefix_name + std::to_string(max_version_to_test_for) + suffix_name;
     std::ostringstream os;
-    os << "Could not find Intel MKL. The maximum tested version is \"" << tested_dll_name << "\"\n";
+    os << "Could not find Intel MKL. The maximum tested version checked is \"" << tested_dll_name << "\"\n";
 #if __linux__
     os << "This may be fixed by setting LD_LIBRARY_PATH before starting the application.\n";
 #endif
-    //OutputStream::WriteOut(OutputStream::OutputType::INFO, os.str().c_str());
     errors = os.str();
   }
   else
-//  else if (actual_version > max_tested_version)
   {
-    std::string tested_dll_name = prefix_name + std::to_string(max_tested_version) + suffix_name;
-    std::ostringstream os;
-    os << "Found Intel MKL as \"" << dll_name << "\".  The maximum tested version is \"" << tested_dll_name << "\"\n";
-    //OutputStream::WriteOut(OutputStream::OutputType::INFO, os.str().c_str());
     errors.clear();
   }
 
   return ret;
 }
+#endif
 
 bool IsMathLoaded()
 {
@@ -464,10 +451,12 @@ bool IsMathLoaded()
     {
       continue;
     }
+#if defined(USE_MKL_PARDISO)
     else if ((entry.function_pointer == reinterpret_cast<void **>(&blas_table::PARDISO)) || (entry.function_pointer == reinterpret_cast<void **>(&blas_table::mkl_get_version_string)))
     {
       continue;
     }
+#endif
     else
     {
       ret = false;
@@ -476,17 +465,20 @@ bool IsMathLoaded()
   return ret;
 }
 
+#if defined(USE_MKL_PARDISO)
 bool IsMKLLoaded()
 {
   return blas_table::PARDISO && blas_table::mkl_get_version_string;
 }
+#endif
 
 LoaderMessages_t GetMathStatus()
 {
   auto ret = LoaderMessages_t::MISSING_SYMBOLS;
   if (IsMathLoaded())
   {
-    if (blas_table::PARDISO && blas_table::mkl_get_version_string)
+#if defined(USE_MKL_PARDISO)
+    if (IsMKLLoaded())
     {
       ret = LoaderMessages_t::MKL_LOADED;
     }
@@ -494,6 +486,9 @@ LoaderMessages_t GetMathStatus()
     {
       ret = LoaderMessages_t::MATH_LOADED;
     }
+#else
+    ret = LoaderMessages_t::MATH_LOADED;
+#endif
   }
   return ret;
 }
@@ -531,6 +526,7 @@ std::string GetBLASSuffix()
   return blas_suffix;
 }
 
+#if defined(USE_MKL_PARDISO)
 std::string GetMKLVersion()
 {
   if (!blas_table::mkl_get_version_string)
@@ -555,6 +551,7 @@ std::string GetMKLVersion()
   }
   return buf;
 }
+#endif
 
 LoaderMessages_t LoadMathLibraries(std::string &errors)
 {
@@ -585,15 +582,24 @@ LoaderMessages_t LoadMathLibraries(std::string &errors)
   {
     ret = LoadFromEnvironment(devsim_math_libs, errors);
   }
+#if defined(USE_MKL_PARDISO)
   else
   {
     ret = LoadIntelMKL(errors);
   }
+#endif
 
+#if defined(USE_MKL_PARDISO)
   if ((ret == LoaderMessages_t::MKL_LOADED) || (ret == LoaderMessages_t::MATH_LOADED))
   {
       return ret;
   }
+#else
+  if (ret == LoaderMessages_t::MATH_LOADED)
+  {
+      return ret;
+  }
+#endif
 
 #if defined(_WIN32)
     const char *teststring = "libopenblas.dll;liblapack.dll;libblas.dll";

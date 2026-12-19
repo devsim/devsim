@@ -17,16 +17,26 @@ SPDX-License-Identifier: Apache-2.0
 #include <vector>
 namespace MathLoader {
 // MKL_LOADED implies MKL Functions Loaded
-enum class LoaderMessages_t {NO_ENVIRONMENT, MISSING_DLL, MISSING_SYMBOLS, MATH_LOADED, MKL_LOADED};
+enum class LoaderMessages_t {
+  NO_ENVIRONMENT,
+  MISSING_DLL,
+  MISSING_SYMBOLS,
+  MATH_LOADED,
+#if defined(USE_MKL_PARDISO)
+  MKL_LOADED
+#endif
+};
 LoaderMessages_t LoadMathLibraries(std::string &errors);
 LoaderMessages_t LoadBlasDLL(std::string dllname, std::string &errors, bool replace);
 void ClearBlasFunctions();
 LoaderMessages_t LoadFromEnvironment(const std::string &envstring, std::string &errors);
-LoaderMessages_t LoadIntelMKL(std::string &errors);
 bool IsMathLoaded();
-bool IsMKLLoaded();
 LoaderMessages_t GetMathStatus();
+#if defined(USE_MKL_PARDISO)
+LoaderMessages_t LoadIntelMKL(std::string &errors);
+bool IsMKLLoaded();
 std::string GetMKLVersion();
+#endif
 std::string GetBLASPrefix();
 std::string GetBLASSuffix();
 std::vector<std::string> GetLoadedMathDLLs();

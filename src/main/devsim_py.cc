@@ -53,6 +53,8 @@ void devsim_initialization()
     {
       ret = MathLoader::LoadMathLibraries(errors);
     }
+
+#if defined(USE_MKL_PARDISO)
     if (ret == MathLoader::LoaderMessages_t::MKL_LOADED)
     {
       features["mkl_version"] = ObjectHolder(MathLoader::GetMKLVersion());
@@ -62,10 +64,21 @@ void devsim_initialization()
     {
       direct_solver = "unknown";
     }
+#else
+    if (ret == MathLoader::LoaderMessages_t::MATH_LOADED)
+    {
+      direct_solver = "unknown";
+    }
+#endif
     else
     {
       std::ostringstream os;
-      os << "Error loading math libraries.  Please install a suitable BLAS/LAPACK library and set DEVSIM_MATH_LIBS.  Alternatively, install the Intel MKL.\n";
+      os << "Error loading math libraries.  Please install a suitable BLAS/LAPACK library and set DEVSIM_MATH_LIBS."
+#if defined(USE_MKL_PARDISO)
+            " Alternatively, install the Intel MKL.\n";
+#else
+            "\n";
+#endif
       OutputStream::WriteOut(OutputStream::OutputType::INFO, os.str());
       OutputStream::WriteOut(OutputStream::OutputType::FATAL, errors);
     }

@@ -5,6 +5,20 @@
 
 Please see the release notes in `doc/devsim.pdf` or at [https://devsim.net](https://devsim.net) for more detailed information about changes.
 
+## Version 2.13.1
+
+### Math Library Fallback
+
+* Follow-up to [#178](https://github.com/devsim/devsim/pull/178) and [#186](https://github.com/devsim/devsim/issues/186)
+
+If the `scipy-openblas32` Python module is installed, its math library will be loaded, unless the `DEVSIM_MATH_LIBS` or `DEVSIM_NO_SCIPY_OPENBLAS` environment variables are defined.  Otherwise, the priority is then:
+
+1. `DEVSIM_MATH_LIBS` environment variable.
+2. Intel MKL on `x86_64` Linux and Windows if it is installed.
+3. Internally defined search path of `libopenblas.dylib:liblapack.dylib:libblas.dylib` (suffix adjusted for platform).
+
+Note that `scipy-openblas32` is not considered to have a stable ABI.  Future versions of `devsim` will adjust accordingly.
+
 ## Version 2.13.0
 
 ### Correct Fermi integral approximations
@@ -119,14 +133,6 @@ The source tree has been reorganized to improve maintainability. Documentation, 
 * [#176](https://github.com/devsim/devsim/issues/176) use other Python on windows
 
 The Windows build process has been updated to support alternative Python installations beyond Anaconda Python. Please see [BUILD.md](BUILD.md) for more information.
-
-### Math Library Fallback
-
-* Follow-up to [#167](https://github.com/devsim/devsim/issues/167) and [#176](https://github.com/devsim/devsim/issues/176)
-
-When `DEVSIM_MATH_LIBS` is not set, and neither the Intel MKL nor `libopenblas`, `liblapack` and `libblas` can be found, `import devsim` now uses the `scipy_openblas32` package if it is installed.  The environment variables `DEVSIM_MATH_LIBS`, `DEVSIM_BLAS_PREFIX` and `DEVSIM_BLAS_SUFFIX` described for version 2.11.1 are set automatically for the import, and removed again afterwards.  The `info` parameter reports the library in use.
-
-The Intel MKL, or any other library found by the default search, is still used first.  A user supplied `DEVSIM_MATH_LIBS` is never changed.  Setting `DEVSIM_NO_SCIPY_OPENBLAS=1` turns the fallback off.  `scipy_openblas32` is not a dependency of `devsim` and is only imported when it is needed.
 
 ## Version 2.11.2
 
