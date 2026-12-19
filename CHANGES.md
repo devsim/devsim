@@ -19,6 +19,8 @@ If the `scipy-openblas32` Python module is installed, its math library will be l
 
 Note that `scipy-openblas32` is not considered to have a stable ABI.  Future versions of `devsim` will adjust accordingly.
 
+Thanks to [@Alisama20](https://github.com/Alisama20) for filing a PR concerning this feature.
+
 ## Version 2.13.0
 
 ### Correct Fermi integral approximations
