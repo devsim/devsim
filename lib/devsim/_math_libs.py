@@ -32,8 +32,7 @@ def _opted_out():
 
 
 def select_scipy_openblas_env():
-
-    if _opted_out(environ) or "DEVSIM_MATH_LIBS" in environ:
+    if _opted_out() or "DEVSIM_MATH_LIBS" in _os.environ:
         return {}
 
     # the full path is not necessary once the scipy_openblas32 module has been loaded

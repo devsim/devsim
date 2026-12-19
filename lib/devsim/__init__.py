@@ -30,7 +30,7 @@ elif importlib.util.find_spec("scipy_openblas32") is not None:
         from . import _math_libs
 
         _blas_env = _math_libs.apply_scipy_openblas_fallback()
-    except:
+    except:  # noqa: E722
         raise RuntimeError(
             "Error attempting to use 'scipy_openblas32'.  Please uninstall this module or set 'DEVSIM_NO_SCIPY_OPENBLAS' environment variable."
         )
