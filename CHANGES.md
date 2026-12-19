@@ -11,7 +11,7 @@ Please see the release notes in `doc/devsim.pdf` or at [https://devsim.net](http
 
 * Follow-up to [#178](https://github.com/devsim/devsim/pull/178) and [#186](https://github.com/devsim/devsim/issues/186)
 
-If the `scipy-openblas32` Python module is installed, its math library will be loaded, unless the `DEVSIM_MATH_LIBS` or `DEVSIM_NO_SCIPY_OPENBLAS` environment variables are defined.  Otherwise, the priority is then:
+If the [scipy-openblas32](https://pypi.org/project/scipy-openblas32) Python module is installed, its math library will be loaded, unless the `DEVSIM_MATH_LIBS` or `DEVSIM_NO_SCIPY_OPENBLAS` environment variables are defined.  Otherwise, the priority is then:
 
 1. `DEVSIM_MATH_LIBS` environment variable.
 2. Intel MKL on `x86_64` Linux and Windows if it is installed.
