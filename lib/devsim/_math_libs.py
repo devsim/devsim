@@ -45,7 +45,7 @@ def select_scipy_openblas_env():
     }
 
 
-def apply_scipy_openblas_fallback(environ=None, **kwargs):
+def apply_scipy_openblas_fallback():
     """
     Set the environment if the fallback applies.
 
@@ -53,24 +53,20 @@ def apply_scipy_openblas_fallback(environ=None, **kwargs):
     absent ones), to be given to restore_environment(), or None if nothing
     was changed.
     """
-    if environ is None:
-        environ = _os.environ
-    new = select_scipy_openblas_env(environ=environ, **kwargs)
+    new = select_scipy_openblas_env()
     if not new:
         return None
-    previous = {k: environ.get(k) for k in new}
-    environ.update(new)
+    previous = {k: _os.environ.get(k) for k in new}
+    _os.environ.update(new)
     return previous
 
 
-def restore_environment(previous, environ=None):
+def restore_environment(previous):
     """Undo apply_scipy_openblas_fallback(); the compiled module has read it."""
     if not previous:
         return
-    if environ is None:
-        environ = _os.environ
     for key, value in previous.items():
         if value is None:
-            environ.pop(key, None)
+            _os.environ.pop(key, None)
         else:
-            environ[key] = value
+            _os.environ[key] = value
