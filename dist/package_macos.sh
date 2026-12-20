@@ -36,6 +36,7 @@ mkdir -p ${DIST_LIB}
 
 cp -R ../lib/devsim ${DIST_LIB}
 cp -v ${DEVSIM_SRC_DIR}/devsim_py3.${PYDLL_EXT} ${DIST_PYDLL}
+strip -S -x ${DIST_PYDLL}/*.${PYDLL_EXT}
 
 mkdir -p ${DIST_DIR}/doc
 cp ../doc/devsim.pdf ${DIST_DIR}/doc
@@ -55,6 +56,7 @@ done
 
 # Copy UMFPACK DLL
 cp -vf ${UMFPACK_LIBRARY_FILE} ${DIST_PYDLL}/umfpack
+strip -S -x ${DIST_PYDLL}/umfpack/*.${DLL_EXT}
 
 COMMIT=`git rev-parse --verify HEAD`
 cat <<EOF > ${DIST_DIR}/VERSION
