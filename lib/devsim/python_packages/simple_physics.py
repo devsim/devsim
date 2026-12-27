@@ -28,8 +28,9 @@ from devsim import (
 contactcharge_edge = "contactcharge_edge"
 ece_name = "ElectronContinuityEquation"
 hce_name = "HoleContinuityEquation"
-celec_model = "(1e-10 + 0.5*abs(NetDoping+(NetDoping^2 + 4 * n_i^2)^(0.5)))"
-chole_model = "(1e-10 + 0.5*abs(-NetDoping+(NetDoping^2 + 4 * n_i^2)^(0.5)))"
+cmajority_model = "(0.5*(abs(NetDoping)+(NetDoping^2 + 4 * n_i^2)^(0.5)))"
+celec_model = "ifelse(NetDoping > 0, {0}, n_i^2/{0})".format(cmajority_model)
+chole_model = "ifelse(NetDoping < 0, {0}, n_i^2/{0})".format(cmajority_model)
 
 q = 1.6e-19  # coul
 k = 1.3806503e-23  # J/K
@@ -210,7 +211,7 @@ def CreateSiliconPotentialOnlyContact(device, region, contact, is_circuit=False)
 
     contact_model = "Potential -{0} + ifelse(NetDoping > 0, \
     -V_t*log({1}/n_i), \
-    V_t*log({2}/n_i))".format(GetContactBiasName(contact), celec_model, chole_model)
+    V_t*log({1}/n_i))".format(GetContactBiasName(contact), cmajority_model)
 
     contact_model_name = GetContactNodeModelName(contact)
     CreateContactNodeModel(device, contact, contact_model_name, contact_model)
@@ -334,14 +335,8 @@ def CreateSiliconDriftDiffusionAtContact(device, region, contact, is_circuit=Fal
     Restrict electrons and holes to their equilibrium values
     Integrates current into circuit
     """
-    contact_electrons_model = (
-        "Electrons - ifelse(NetDoping > 0, {0}, n_i^2/{1})".format(
-            celec_model, chole_model
-        )
-    )
-    contact_holes_model = "Holes - ifelse(NetDoping < 0, +{1}, +n_i^2/{0})".format(
-        celec_model, chole_model
-    )
+    contact_electrons_model = "Electrons - {0}".format(celec_model)
+    contact_holes_model = "Holes - {0}".format(chole_model)
     contact_electrons_name = "{0}nodeelectrons".format(contact)
     contact_holes_name = "{0}nodeholes".format(contact)
 
